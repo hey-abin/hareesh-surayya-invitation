@@ -29,6 +29,7 @@
   $('#open').onclick = () => {
     const hero = $('#hero'), h1 = hero.querySelector('h1');
     $('#open').remove();
+    hero.querySelector('.cover-names').remove();
     h1.hidden = false;
     hero.querySelector('.cue').hidden = false;
     hero.offsetWidth; // commit the start state before animating
@@ -70,6 +71,13 @@
     tick();
     setInterval(tick, 1000);
   };
+
+  /* ---------- falling petals on the cover ---------- */
+  for (let i = 0; i < 12; i++) {
+    const p = document.createElement('i');
+    p.style.cssText = `left:${(i * 37) % 100}%;--t:${9 + (i * 5) % 7}s;--d:${-i * 1.9}s;--s:${0.6 + (i % 4) * 0.16};--x:${(i % 2 ? -1 : 1) * (24 + i * 4)}px`;
+    $('#petals').append(p);
+  }
 
   /* ---------- floating lanterns ---------- */
   document.querySelectorAll('.stars').forEach((box) => {

@@ -15,9 +15,12 @@ export default function Invitation() {
           </div>
           <div className="leaf left" aria-hidden="true"></div>
           <div className="leaf right" aria-hidden="true"></div>
+          <div className="flames" aria-hidden="true"><i></i><i></i></div>
+          <div className="petals" id="petals" aria-hidden="true"></div>
           <div className="hero-copy">
             <img className="mono" src="/img/monogram.webp" alt="H &amp; S" />
             <p className="eyebrow">Wedding invitation</p>
+            <p className="cover-names">Hareesh <i>&amp;</i> Surayya</p>
             <button type="button" className="btn" id="open">Open invitation</button>
             <h1 hidden>Hareesh<span>&amp;</span>Surayya</h1>
             <small className="cue" hidden>Scroll to celebrate with us</small>
