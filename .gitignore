@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.env*
+.vercel
+.DS_Store
+.claude/
+next-env.d.ts
+
+# guest RSVPs (names and phone numbers)
+/data/
+AGENTS.md
+CLAUDE.md
