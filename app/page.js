@@ -1,7 +1,7 @@
 import Script from 'next/script';
 
 /* eslint-disable @next/next/no-img-element */
-// Static markup. All behaviour (gate, music, date, RSVP) is in public/invitation.js.
+// Static markup. All behaviour (gate, music, date) is in public/invitation.js.
 export default function Invitation() {
   return (
     <>
@@ -73,16 +73,6 @@ export default function Invitation() {
           </div>
         </section>
 
-        <section className="scene rsvp" id="rsvp">
-          <div className="stars" aria-hidden="true"></div>
-          <div className="panel form-shell reveal">
-            <p className="eyebrow">RSVP</p>
-            <h2>We Request Your Presence</h2>
-            <p className="intro">Kindly confirm your attendance so the families can prepare every detail with care.</p>
-            <div className="steps" id="steps" aria-hidden="true"></div>
-            <form id="form" noValidate></form>
-          </div>
-        </section>
 
         <section className="scene share">
           <div className="stars" aria-hidden="true"></div>

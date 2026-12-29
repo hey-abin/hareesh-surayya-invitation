@@ -4,7 +4,6 @@
   const MUSIC = 'https://media.wedence.in/event-images/d7c386f8-fd23-4619-85cd-b838f1c24cd7/audio/dad3fa6e-27bb-4670-86da-f6165d465a0f-nad2.m4a';
   const START = new Date('2027-01-24T17:00:00+05:30').getTime();
   const $ = (s) => document.querySelector(s);
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- music ---------- */
   const music = $('#music'), audioBtn = $('#audio');
@@ -88,105 +87,4 @@
       box.append(l);
     }
   });
-
-  /* ---------- RSVP ---------- */
-  const form = $('#form');
-  const data = { response: '', event: false, guests: 2, name: '', phone: '', message: '' };
-  let at = 0, busy = false;
-  const flow = () => (data.response === 'no'
-    ? ['response', 'details', 'blessing']
-    : ['response', 'events', 'guests', 'details', 'blessing']);
-  const esc = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-  const opt = (v, on, a, b, c) => `<button type="button" class="opt" data-v="${v}" aria-pressed="${on}"><b>${a}</b><strong>${b}</strong>${c}</button>`;
-  const views = {
-    response: () => `<p class="q">How would you like to RSVP?</p><div class="opts three">
-      ${opt('yes', data.response === 'yes', 'Yes', 'Joyfully', 'We will be there')}
-      ${opt('maybe', data.response === 'maybe', 'Maybe', 'Not sure yet', 'Still confirming')}
-      ${opt('no', data.response === 'no', 'No', 'Regretfully decline', 'Sending love')}</div>`,
-    events: () => `<p class="q">Which celebration will you join?</p><div class="opts">
-      ${opt('event', data.event, data.event ? 'Selected' : 'Tap for yes', 'Wedding Reception', 'Sunday 24 January, 5 PM to 8 PM')}</div>`,
-    guests: () => `<p class="q">How many guests, including you?</p><div class="stepper">
-      <button type="button" data-g="-1" aria-label="Fewer guests">−</button><output aria-live="polite">${data.guests}</output>
-      <button type="button" data-g="1" aria-label="More guests">+</button></div>`,
-    details: () => `<p class="q">Tell us who you are</p>
-      <label>Your name<input name="name" autocomplete="name" maxlength="80" value="${esc(data.name)}"></label>
-      <label>Phone number<input name="phone" type="tel" autocomplete="tel" maxlength="20" value="${esc(data.phone)}"></label>`,
-    blessing: () => `<p class="q">Leave a blessing for the couple</p>
-      <label>Your message (optional)<textarea name="message" maxlength="500">${esc(data.message)}</textarea></label>`,
-  };
-  const valid = () => ({
-    response: !!data.response,
-    events: data.event,
-    guests: true,
-    details: !!data.name.trim() && /^[+\d][\d\s-]{6,}$/.test(data.phone.trim()),
-    blessing: true,
-  })[flow()[at]];
-  const sync = () => { form.querySelector('.next').disabled = busy || !valid(); };
-  const render = (animate) => {
-    const steps = flow(), last = at === steps.length - 1;
-    $('#steps').innerHTML = steps.map((_, i) => `<span class="${i === at ? 'on' : i < at ? 'done' : ''}">${i + 1}</span>`).join('');
-    form.innerHTML = `<div class="${animate ? 'swap' : ''}">${views[steps[at]]()}</div>
-      <p class="err" role="alert"></p>
-      <div class="nav">${at ? '<button type="button" class="btn back">Back</button>' : '<span></span>'}
-      <button type="submit" class="btn next">${last ? 'Send RSVP' : 'Continue'}</button></div>`;
-    sync();
-  };
-  const burst = () => {
-    if (calm) return;
-    const shell = form.closest('.form-shell'), c = document.createElement('canvas');
-    c.className = 'burst';
-    const w = c.width = shell.clientWidth, h = c.height = shell.clientHeight, g = c.getContext('2d');
-    shell.append(c);
-    const ps = Array.from({ length: 46 }, () => ({
-      x: w / 2, y: h * 0.62, vx: (Math.random() - 0.5) * 11, vy: -Math.random() * 11 - 3, r: Math.random() * 6,
-      k: ['#e97b67', '#f3cf74', '#1f7a56', '#f6b3a5'][Math.floor(Math.random() * 4)],
-    }));
-    const t0 = performance.now();
-    (function draw(t) {
-      const life = (t - t0) / 1700;
-      if (life >= 1) return c.remove();
-      g.clearRect(0, 0, w, h);
-      g.globalAlpha = Math.min(1, Math.max(0, 1 - life));
-      ps.forEach((p) => {
-        p.x += p.vx; p.y += p.vy; p.vy += 0.24; p.vx *= 0.99; p.r += 0.09;
-        g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.k;
-        g.beginPath(); g.ellipse(0, 0, 4, 8, 0, 0, 7); g.fill(); g.restore();
-      });
-      requestAnimationFrame(draw);
-    })(t0);
-  };
-  form.addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (!b || busy) return;
-    if (b.dataset.v) {
-      if (b.dataset.v === 'event') data.event = !data.event; else data.response = b.dataset.v;
-      const v = b.dataset.v;
-      render(false);
-      form.querySelector(`[data-v=${v}]`).focus({ preventScroll: true });
-    } else if (b.dataset.g) {
-      data.guests = Math.min(20, Math.max(1, data.guests + Number(b.dataset.g)));
-      form.querySelector('output').textContent = data.guests;
-    } else if (b.classList.contains('back')) { at--; render(true); }
-  });
-  form.addEventListener('input', (e) => { data[e.target.name] = e.target.value; sync(); });
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (busy || !valid()) return;
-    if (at < flow().length - 1) { at++; render(true); burst(); return; }
-    busy = true; sync();
-    form.querySelector('.next').textContent = 'Sending…';
-    try {
-      const r = await fetch('/api/rsvp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-      if (!r.ok) throw new Error(r.status);
-      $('#steps').innerHTML = '';
-      const thanks = data.response === 'no' ? 'You will be missed. Thank you for your love.' : 'Thank you! We look forward to seeing you.';
-      form.innerHTML = `<div class="swap" role="status"><p class="q">${thanks}</p><p>Your RSVP has been received.</p></div>`;
-      burst();
-    } catch {
-      busy = false;
-      render(false);
-      form.querySelector('.err').textContent = 'Your RSVP was not sent. Please try again.';
-    }
-  });
-  render(false);
 })();
